@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cadu-missions-v2';
+const CACHE_NAME = 'cadu-missions-v3';
 const urlsToCache = [
   '/Missoes-do-Cadu/',
   '/Missoes-do-Cadu/index.html',
