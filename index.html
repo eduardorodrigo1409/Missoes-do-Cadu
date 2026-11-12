@@ -132,6 +132,11 @@
       border-color: var(--green);
       background: #064e3b33;
     }
+    .mission-card.failed {
+      border-color: var(--red);
+      background: #7f1d1d33;
+      cursor: not-allowed;
+    }
     .mission-card.disabled {
       opacity: 0.6;
       cursor: not-allowed;
@@ -145,10 +150,16 @@
       align-items: center;
       justify-content: center;
       font-size: 20px;
+      flex-shrink: 0;
     }
     .mission-card.completed .checkbox {
       background: var(--green);
       border-color: var(--green);
+      color: white;
+    }
+    .mission-card.failed .checkbox {
+      background: var(--red);
+      border-color: var(--red);
       color: white;
     }
     
@@ -303,10 +314,43 @@
       font-size: 0.95rem;
       line-height: 1.6;
       color: #e2e8f0;
-      max-height: 300px;
+      max-height: 260px;
       overflow-y: auto;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       white-space: pre-line;
+    }
+    .math-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .math-option-btn {
+      background: #334155;
+      color: #f8fafc;
+      border: 2px solid #475569;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .math-option-btn:hover {
+      border-color: var(--accent);
+    }
+    .math-option-btn.selected {
+      background: #f59e0b33;
+      border-color: var(--accent);
+      color: #fde047;
+    }
+    .math-warning {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      text-align: center;
+      margin-bottom: 10px;
     }
     .btn-confirm-task {
       width: 100%;
@@ -319,6 +363,11 @@
       font-size: 1rem;
       font-weight: bold;
       cursor: pointer;
+    }
+    .btn-confirm-task:disabled {
+      background: #475569;
+      color: #94a3b8;
+      cursor: not-allowed;
     }
   </style>
 </head>
@@ -380,6 +429,8 @@
       <button class="close-btn" id="close-task-btn">&times;</button>
     </div>
     <div class="task-box" id="task-body-content"></div>
+    <div class="math-options" id="math-options-container" style="display: none;"></div>
+    <div class="math-warning" id="math-warning" style="display: none;">⚠️ Atenção: Após confirmar, a resposta fica travada e não pode ser apagada!</div>
     <button class="btn-confirm-task" id="confirm-task-btn">Concluído com Sucesso! ✅</button>
   </div>
 </div>
@@ -406,7 +457,7 @@
 2. Em sua superfície viva, rios cristalinos corriam entre montanhas azuis.
 3. Cadu, um jovem astrônomo do 4º ano, observava tudo pelo seu telescópio.
 4. Ele anotava cada detalhe em seu diário com extrema precisão e cuidado.
-5. De repente, uma estrela cadente cruzou o céu Noturno deixando um rastro dourado.
+5. De repente, uma estrela cadente cruzou o céu noturno deixando um rastro dourado.
 6. A luz forte iluminou todo o seu quarto de estudos e o deixou maravilhado.
 7. O garoto percebeu que o universo esconde segredos fantásticos e infinitos.
 8. Para desvendá-los, era preciso ler, estudar e cultivar a curiosidade diária.
@@ -417,21 +468,29 @@
 13. A dedicação de Cadu mostrou que o estudo abre portas para o futuro.
 14. Naquela noite, o jovem cientista descansou feliz com o dever cumprido.
 15. Ele sabia que o conhecimento era o verdadeiro combustível para ir além!` },
-    2: { type: 'math', title: '🧮 Desafio de Matemática (Dia 2)', content: `📐 Problema de Raciocínio Lógico do 4º Ano:
+    2: { 
+      type: 'math', 
+      title: '🧮 Desafio de Matemática (Dia 2)', 
+      content: `📐 Problema de Raciocínio Lógico do 4º Ano:
 
 Uma fábrica espacial produziu 1.450 peças de foguete no período da manhã e 890 peças no período da tarde. 
 
 Ao final do dia, 340 peças foram separadas por apresentarem pequenos defeitos.
 
-👉 Responda no seu caderno:
-1. Quantas peças foram produzidas ao todo no dia?
-2. Quantas peças perfeitas sobraram para a montagem final?` },
+👉 Escolha a alternativa com as respostas corretas (Total produzido / Peças perfeitas):`,
+      options: [
+        "A) 2.240 peças no total e 1.900 perfeitas",
+        "B) 2.340 peças no total e 2.000 perfeitas",
+        "C) 2.340 peças no total e 2.680 perfeitas"
+      ],
+      correctIndex: 1
+    },
     3: { type: 'texto', title: '📖 Texto de Leitura (Dia 3)', content: `1. A Floresta Amazônica é a maior reserva florestal do nosso planeta.
 2. Nela vivem milhares de espécies de aves, insetos, plantas e mamíferos.
 3. Árvores gigantescas formam um verdadeiro teto verde sobre a vegetação.
 4. Os rios caudalosos abrigam peixes raros, botos-rosa e jacarés-açú.
 5. Cuidar desse patrimônio natural é uma missão fundamental de todos nós.
-6. A contaminação dos águas e o desmatamento ameaçam a vida dos animais.
+6. A contaminação das águas e o desmatamento ameaçam a vida dos animais.
 7. Os povos indígenas conhecem a floresta como ninguém e a protegem sempre.
 8. Na escola, as crianças do 4º ano aprenderam a importância da reciclagem.
 9. Reduzir o lixo plástico ajuda a manter o equilíbrio dos ecossistemas.
@@ -441,7 +500,10 @@ Ao final do dia, 340 peças foram separadas por apresentarem pequenos defeitos.
 13. A natureza nos fornece recursos valiosos que precisam ser preservados.
 14. O futuro da vida na Terra depende do respeito ao meio ambiente hoje.
 15. Seja você também um protetor da natureza e faça a sua parte com orgulho!` },
-    4: { type: 'math', title: '🧮 Desafio de Matemática (Dia 4)', content: `📐 Sistema Monetário e Multiplicação:
+    4: { 
+      type: 'math', 
+      title: '🧮 Desafio de Matemática (Dia 4)', 
+      content: `📐 Sistema Monetário e Multiplicação:
 
 Lucas foi à feira escolar para comprar materiais de estudo:
 • 4 cadernos que custam R$ 12,00 cada um.
@@ -449,9 +511,14 @@ Lucas foi à feira escolar para comprar materiais de estudo:
 
 Ele pagou tudo utilizando uma nota de R$ 100,00.
 
-👉 Calcule em uma folha:
-1. Quanto Lucas gastou no total?
-2. Quanto ele recebeu de troco?` },
+👉 Escolha a alternativa com o gasto total e o troco recebido:`,
+      options: [
+        "A) Gastou R$ 66,00 e recebeu R$ 34,00 de troco",
+        "B) Gastou R$ 56,00 e recebeu R$ 44,00 de troco",
+        "C) Gastou R$ 66,00 e recebeu R$ 44,00 de troco"
+      ],
+      correctIndex: 0
+    },
     5: { type: 'texto', title: '📖 Texto de Leitura (Dia 5)', content: `1. Na Grécia Antiga, os mitos eram histórias para explicar o mundo.
 2. A lenda de Ícaro conta sobre um jovem que sonhava em voar bem alto.
 3. Seu pai, Dédalo, era um inventor genial e construiu asas de cera.
@@ -467,21 +534,29 @@ Ele pagou tudo utilizando uma nota de R$ 100,00.
 13. Saber interpretar o significado oculto dos textos nos torna leitores atentos.
 14. Ao concluir esta leitura, pense em um conselho importante que recebeu.
 15. A sabedoria começa quando sabemos ouvir com atenção e respeito!` },
-    6: { type: 'math', title: '🧮 Desafio de Matemática (Dia 6)', content: `📐 Frações e Divisão:
+    6: { 
+      type: 'math', 
+      title: '🧮 Desafio de Matemática (Dia 6)', 
+      content: `📐 Frações e Divisão:
 
 A professora de Cadu levou 36 lápis coloridos para dividir igualmente entre 4 grupos de alunos.
 
-👉 Responda:
-1. Quantos lápis cada grupo recebeu?
-2. Se o grupo de Cadu utilizar 3/9 dos lápis recebidos, quantos lápis eles utilizaram?` },
+👉 Escolha a alternativa correta (Lápis por grupo / Quanto é 3/9 dos lápis do grupo):`,
+      options: [
+        "A) 8 lápis por grupo e utilizaram 3 lápis",
+        "B) 9 lápis por grupo e utilizaram 4 lápis",
+        "C) 9 lápis por grupo e utilizaram 3 lápis"
+      ],
+      correctIndex: 2
+    },
     7: { type: 'texto', title: '📖 Texto de Leitura (Dia 7)', content: `1. O Sol é a estrela central do nosso brilhante Sistema Solar.
 2. Todos os planetas giram ao seu redor em órbitas bem definidas.
 3. A Terra realiza o movimento de rotação em cerca de vinte e quatro horas.
 4. É esse giro contínuo sobre seu próprio eixo que origina o dia e a noite.
 5. Enquanto um lado da Terra recebe a luz solar, o outro fica na sombra.
-6. O movimento de transladação é a volta completa ao redor do Sol.
+6. O movimento de translação é a volta completa ao redor do Sol.
 7. Esse percurso demora trezentos e sessenta e cinco dias para terminar.
-8. É a transladação que gera as quatro estações: primavera, verão, outono e inverno.
+8. É a translação que gera as quatro estações: primavera, verão, outono e inverno.
 9. A inclinação do eixo terrestre altera o clima nas diversas regiões.
 10. No 4º ano, compreendemos como esses fenômenos afetam as nossas vidas.
 11. As plantas necessitam da luz solar para realizar a fotossíntese diária.
@@ -489,7 +564,10 @@ A professora de Cadu levou 36 lápis coloridos para dividir igualmente entre 4 g
 13. Observar os astros nos ajuda a medir o tempo e entender o universo.
 14. O conhecimento científico expande a nossa visão sobre o cosmos azul.
 15. Continue explorando as ciências para descobrir os mistérios da vida!` },
-    8: { type: 'math', title: '🧮 Desafio de Matemática (Dia 8)', content: `📐 Geometria e Perímetro:
+    8: { 
+      type: 'math', 
+      title: '🧮 Desafio de Matemática (Dia 8)', 
+      content: `📐 Geometria e Perímetro:
 
 Um campo de futebol Society possui formato retangular com:
 • 30 metros de largura
@@ -497,9 +575,14 @@ Um campo de futebol Society possui formato retangular com:
 
 O treinador pediu para os alunos darem 2 voltas completas correndo ao redor do campo.
 
-👉 Calcule:
-1. Qual é o perímetro (soma dos lados) do campo?
-2. Quantos metros no total os alunos correram ao dar as 2 voltas?` },
+👉 Escolha a alternativa correta (Perímetro do campo / Total em 2 voltas):`,
+      options: [
+        "A) Perímetro de 80 m e correram 160 m",
+        "B) Perímetro de 160 m e correram 320 m",
+        "C) Perímetro de 150 m e correram 300 m"
+      ],
+      correctIndex: 1
+    },
     9: { type: 'texto', title: '📖 Texto de Leitura (Dia 9)', content: `1. Era uma vez uma formiga trabalhadora e uma cigarra muito cantora.
 2. Durante todo o verão ensolarado, a formiga estocava suprimentos no formigueiro.
 3. A cigarra passava os dias apenas cantando sob a sombra das árvores.
@@ -515,7 +598,10 @@ O treinador pediu para os alunos darem 2 voltas completas correndo ao redor do c
 13. O equilíbrio entre o dever e o lazer torna a rotina mais saudável.
 14. A cigarra aprendeu a lição e prometeu ajudar no verão seguinte.
 15. Faça como a formiga: dedique-se hoje para colher grandes conquistas amanhã!` },
-    10: { type: 'math', title: '🧮 Desafio de Matemática (Dia 10)', content: `📐 Operações com Números Grandes:
+    10: { 
+      type: 'math', 
+      title: '🧮 Desafio de Matemática (Dia 10)', 
+      content: `📐 Operações com Números Grandes:
 
 Um bibliotecário organizou as prateleiras da escola:
 • Prateleira A: 1.280 livros de aventura.
@@ -524,15 +610,18 @@ Um bibliotecário organizou as prateleiras da escola:
 
 Durante a semana, os alunos retiraram 620 livros emprestados.
 
-👉 Resolva:
-1. Quantos livros havia no total nas 3 prateleiras?
-2. Quantos livros sobraram na biblioteca após os empréstimos?` }
+👉 Escolha a alternativa correta (Total nas prateleiras / Livros que sobraram):`,
+      options: [
+        "A) 2.700 livros no total e sobraram 2.080 livros",
+        "B) 2.600 livros no total e sobraram 1.980 livros",
+        "C) 2.700 livros no total e sobraram 2.180 livros"
+      ],
+      correctIndex: 0
+    }
   };
 
-  // Função para carregar a tarefa de acordo com o dia do mês (1 a 31)
-  function getTodayTask() {
-    const day = new Date().getDate();
-    // Se o dia não estiver cadastrado individualmente no objeto acima, faz um ciclo simples
+  function getTaskForDate(dateStr) {
+    const day = parseInt(dateStr.split('-')[2], 10);
     const taskKey = ((day - 1) % 10) + 1;
     return dailyTasks[taskKey] || dailyTasks[1];
   }
@@ -603,13 +692,14 @@ Durante a semana, os alunos retiraram 620 livros emprestados.
   const taskModal = document.getElementById('task-modal');
   const taskTitle = document.getElementById('task-title');
   const taskBodyContent = document.getElementById('task-body-content');
+  const mathOptionsContainer = document.getElementById('math-options-container');
+  const mathWarning = document.getElementById('math-warning');
   const confirmTaskBtn = document.getElementById('confirm-task-btn');
 
   const resetBtn = document.getElementById('reset-today-btn');
   const rewardContent = document.getElementById('reward-content');
   const weeklyStarsLabel = document.getElementById('weekly-stars-label');
 
-  // Ajuste do Fuso Horário Local (Meia-noite exata)
   const getTodayStr = () => {
     const d = new Date();
     const year = d.getFullYear();
@@ -623,6 +713,7 @@ Durante a semana, os alunos retiraram 620 livros emprestados.
   let activeUnsubscribe = null;
   let rewardUnsubscribe = null;
   let currentDayData = {};
+  let selectedMathOption = null;
 
   function getWeekRange(dateStr) {
     const d = new Date(dateStr + "T00:00:00");
@@ -672,32 +763,75 @@ Durante a semana, os alunos retiraram 620 livros emprestados.
     missionsList.innerHTML = '';
     let completedCount = 0;
 
-    const todayTask = getTodayTask();
-    const dynamicLabel = todayTask.type === 'texto' ? '📖 Leitura Diária (4º Ano)' : '🧮 Conta de Matemática (4º Ano)';
+    const todayTask = getTaskForDate(dateStr);
+    const isMathDay = todayTask.type === 'math';
+    const isMathLocked = isMathDay && !!data.mathLocked;
+
+    let dynamicLabel = '';
+    if (!isMathDay) {
+      dynamicLabel = '📖 Leitura Diária (4º Ano) — Clique para abrir';
+    } else if (isMathLocked) {
+      dynamicLabel = data.mathCorrect 
+        ? '🧮 Conta de Matemática — Acertou! 🔒' 
+        : '🧮 Conta de Matemática — Resposta incorreta 🔒';
+    } else {
+      dynamicLabel = '🧮 Conta de Matemática (4º Ano) — Clique para responder';
+    }
 
     const missionsData = [
       { id: 'mochila', label: '🎒 Agenda na Mochila' },
       { id: 'livros', label: '📚 Livros no Reforço' },
-      { id: 'leitura', label: `${dynamicLabel} — Clique para abrir` }
+      { id: 'leitura', label: dynamicLabel }
     ];
 
     missionsData.forEach(m => {
       const isDone = !!data[m.id];
+      const isFailedMath = (m.id === 'leitura' && isMathLocked && !data.mathCorrect);
       if (isDone) completedCount++;
 
       const card = document.createElement('div');
-      card.className = `mission-card ${isDone ? 'completed' : ''} ${!isToday ? 'disabled' : ''}`;
+      card.className = `mission-card ${isDone ? 'completed' : ''} ${isFailedMath ? 'failed' : ''} ${!isToday ? 'disabled' : ''}`;
       card.innerHTML = `
         <span>${m.label}</span>
-        <div class="checkbox">${isDone ? '✓' : ''}</div>
+        <div class="checkbox">${isDone ? '✓' : (isFailedMath ? '✕' : '')}</div>
       `;
 
       if (isToday) {
         card.onclick = () => {
           if (m.id === 'leitura') {
-            // Abre o modal pedagógico do dia
+            if (isMathLocked) return; // Bloqueia abertura se já respondeu matemática hoje
+
+            selectedMathOption = null;
             taskTitle.textContent = todayTask.title;
             taskBodyContent.textContent = todayTask.content;
+
+            if (isMathDay) {
+              mathOptionsContainer.style.display = 'flex';
+              mathWarning.style.display = 'block';
+              mathOptionsContainer.innerHTML = '';
+              confirmTaskBtn.textContent = 'Confirmar Resposta 🔒';
+              confirmTaskBtn.disabled = true;
+
+              todayTask.options.forEach((optText, idx) => {
+                const optBtn = document.createElement('button');
+                optBtn.type = 'button';
+                optBtn.className = 'math-option-btn';
+                optBtn.textContent = optText;
+                optBtn.onclick = () => {
+                  document.querySelectorAll('.math-option-btn').forEach(b => b.classList.remove('selected'));
+                  optBtn.classList.add('selected');
+                  selectedMathOption = idx;
+                  confirmTaskBtn.disabled = false;
+                };
+                mathOptionsContainer.appendChild(optBtn);
+              });
+            } else {
+              mathOptionsContainer.style.display = 'none';
+              mathWarning.style.display = 'none';
+              confirmTaskBtn.textContent = 'Concluído com Sucesso! ✅';
+              confirmTaskBtn.disabled = false;
+            }
+
             taskModal.classList.add('active');
           } else {
             toggleMission(dateStr, data, m.id);
@@ -721,15 +855,33 @@ Durante a semana, os alunos retiraram 620 livros emprestados.
     await setDoc(docRef, updatedData, { merge: true });
   }
 
-  // Confirmação do Desafio Diário (Leitura/Matemática)
+  // Confirmação do Desafio Diário (Leitura ou Matemática com Trava)
   confirmTaskBtn.onclick = async () => {
-    taskModal.classList.remove('active');
     const todayStr = getTodayStr();
     if (dateInput.value !== todayStr) return;
 
-    playSound('check');
+    const todayTask = getTaskForDate(todayStr);
     const docRef = doc(db, "cadu_missions", todayStr);
-    await setDoc(docRef, { ...currentDayData, leitura: true }, { merge: true });
+
+    if (todayTask.type === 'math') {
+      if (selectedMathOption === null) return;
+      const isCorrect = (selectedMathOption === todayTask.correctIndex);
+
+      taskModal.classList.remove('active');
+      playSound(isCorrect ? 'victory' : 'uncheck');
+
+      await setDoc(docRef, {
+        ...currentDayData,
+        leitura: isCorrect,
+        mathLocked: true,
+        mathCorrect: isCorrect,
+        mathSelectedOption: selectedMathOption
+      }, { merge: true });
+    } else {
+      taskModal.classList.remove('active');
+      playSound('check');
+      await setDoc(docRef, { ...currentDayData, leitura: true }, { merge: true });
+    }
   };
 
   // Botão Concluir o Dia
@@ -832,13 +984,20 @@ Durante a semana, os alunos retiraram 620 livros emprestados.
     };
   }
 
+  // Limpar Hoje preserva a trava de matemática caso já tenha sido respondida
   resetBtn.onclick = async () => {
     const todayStr = getTodayStr();
     if (dateInput.value !== todayStr) return;
 
-    const resetData = { mochila: false, livros: false, leitura: false };
+    const isMathLocked = !!currentDayData.mathLocked;
+    const resetData = {
+      mochila: false,
+      livros: false,
+      leitura: isMathLocked ? !!currentDayData.leitura : false
+    };
+
     const docRef = doc(db, "cadu_missions", todayStr);
-    await setDoc(docRef, resetData);
+    await setDoc(docRef, resetData, { merge: true });
     playSound('uncheck');
   };
 
@@ -897,7 +1056,7 @@ Durante a semana, os alunos retiraram 620 livros emprestados.
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
     });
   }
 </script>
