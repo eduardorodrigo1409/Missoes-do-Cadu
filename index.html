@@ -34,6 +34,8 @@
       padding: 16px;
       display: flex;
       justify-content: center;
+      min-height: 100vh;
+      box-sizing: border-box;
     }
     .app {
       width: 100%;
@@ -41,6 +43,45 @@
       display: flex;
       flex-direction: column;
       gap: 16px;
+    }
+    .login-card {
+      background: var(--card);
+      padding: 28px 20px;
+      border-radius: 16px;
+      text-align: center;
+      border: 2px solid #334155;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      margin: auto 0;
+    }
+    .login-card p {
+      color: #cbd5e1;
+      margin: 10px 0 20px;
+      font-size: 0.95rem;
+    }
+    .btn-google {
+      width: 100%;
+      background: #ffffff;
+      color: #0f172a;
+      border: none;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn-google:active { transform: scale(0.98); }
+    .btn-google:disabled { opacity: 0.6; cursor: not-allowed; }
+    .login-error {
+      color: #fca5a5;
+      font-size: 0.85rem;
+      margin-top: 12px;
+      min-height: 20px;
     }
     header {
       background: var(--card);
@@ -51,6 +92,11 @@
       box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
     }
     h1 { margin: 0; font-size: 1.5rem; color: var(--accent); }
+    .user-info {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      margin-top: 6px;
+    }
     .stars-badge {
       font-weight: bold;
       margin-top: 8px;
@@ -63,6 +109,7 @@
     .stars-badge.bounce { transform: scale(1.15); }
     .btn-group {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
       justify-content: center;
       margin-top: 12px;
@@ -77,7 +124,7 @@
       font-weight: bold;
       cursor: pointer;
     }
-    .btn-reset {
+    .btn-reset, .btn-logout {
       background: #334155;
       color: #f8fafc;
       border: 1px solid #475569;
@@ -373,13 +420,29 @@
 </head>
 <body>
 
-<div class="app">
+<!-- Tela de Login com Conta Google -->
+<div class="app" id="login-screen">
+  <div class="login-card">
+    <h1>🚀 Missões do Cadu</h1>
+    <p>Entre com a sua conta Google para acessar as missões e recompensas na nuvem.</p>
+    <button type="button" class="btn-google" id="google-login-btn">
+      <span>🔐</span>
+      <span>Entrar com Google</span>
+    </button>
+    <div class="login-error" id="login-error"></div>
+  </div>
+</div>
+
+<!-- Conteúdo Principal (exibido apenas após login) -->
+<div class="app" id="app-content" style="display: none;">
   <header>
     <h1>🚀 Missões do Cadu</h1>
+    <div class="user-info" id="user-info"></div>
     <div class="stars-badge" id="badge-container">Estrelas Hoje: <span id="star-count">0</span> / 3 ⭐</div>
     <div class="btn-group">
       <button class="btn-report" id="open-report-btn">📊 Relatório</button>
       <button class="btn-reset" id="reset-today-btn">🧹 Limpar Hoje</button>
+      <button class="btn-logout" id="logout-btn">Sair</button>
     </div>
     <div class="status-online" id="status">Sincronizando com a Nuvem...</div>
   </header>
@@ -437,6 +500,13 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import {
+    getAuth,
+    GoogleAuthProvider,
+    signInWithPopup,
+    signOut,
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
   import { getFirestore, doc, onSnapshot, setDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -449,6 +519,8 @@
   };
 
   const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const googleProvider = new GoogleAuthProvider();
   const db = getFirestore(app);
 
   // --- BANCO DE DESAFIOS PEDAGÓGICOS DO 4º ANO (ALTERNA POR DIA DO MÊS) ---
@@ -678,6 +750,13 @@ Durante a semana, os alunos retiraram 620 livros emprestados.
     } catch(e) {}
   }
 
+  const loginScreen = document.getElementById('login-screen');
+  const appContent = document.getElementById('app-content');
+  const googleLoginBtn = document.getElementById('google-login-btn');
+  const loginError = document.getElementById('login-error');
+  const userInfoEl = document.getElementById('user-info');
+  const logoutBtn = document.getElementById('logout-btn');
+
   const dateInput = document.getElementById('current-date');
   const missionsList = document.getElementById('missions-list');
   const starCount = document.getElementById('star-count');
@@ -715,6 +794,34 @@ Durante a semana, os alunos retiraram 620 livros emprestados.
   let currentDayData = {};
   let selectedMathOption = null;
 
+  function cleanupListeners() {
+    if (activeUnsubscribe) {
+      activeUnsubscribe();
+      activeUnsubscribe = null;
+    }
+    if (rewardUnsubscribe) {
+      rewardUnsubscribe();
+      rewardUnsubscribe = null;
+    }
+  }
+
+  googleLoginBtn.onclick = async () => {
+    loginError.textContent = '';
+    googleLoginBtn.disabled = true;
+    try {
+      await signInWithPopup(auth, googleProvider);
+    } catch (err) {
+      loginError.textContent = 'Não foi possível entrar com o Google. Tente novamente.';
+    } finally {
+      googleLoginBtn.disabled = false;
+    }
+  };
+
+  logoutBtn.onclick = async () => {
+    cleanupListeners();
+    await signOut(auth);
+  };
+
   function getWeekRange(dateStr) {
     const d = new Date(dateStr + "T00:00:00");
     const day = d.getDay();
@@ -732,6 +839,7 @@ Durante a semana, os alunos retiraram 620 livros emprestados.
   }
 
   function loadMissionsForDate(dateStr) {
+    if (!auth.currentUser) return;
     if (activeUnsubscribe) activeUnsubscribe();
 
     const todayStr = getTodayStr();
@@ -799,7 +907,7 @@ Durante a semana, os alunos retiraram 620 livros emprestados.
       if (isToday) {
         card.onclick = () => {
           if (m.id === 'leitura') {
-            if (isMathLocked) return; // Bloqueia abertura se já respondeu matemática hoje
+            if (isMathLocked) return;
 
             selectedMathOption = null;
             taskTitle.textContent = todayTask.title;
@@ -855,7 +963,6 @@ Durante a semana, os alunos retiraram 620 livros emprestados.
     await setDoc(docRef, updatedData, { merge: true });
   }
 
-  // Confirmação do Desafio Diário (Leitura ou Matemática com Trava)
   confirmTaskBtn.onclick = async () => {
     const todayStr = getTodayStr();
     if (dateInput.value !== todayStr) return;
@@ -884,7 +991,6 @@ Durante a semana, os alunos retiraram 620 livros emprestados.
     }
   };
 
-  // Botão Concluir o Dia
   finishBtn.onclick = () => {
     playSound('victory');
     if (window.confetti) {
@@ -895,6 +1001,7 @@ Durante a semana, os alunos retiraram 620 livros emprestados.
   };
 
   async function calculateWeeklyStars(dateStr) {
+    if (!auth.currentUser) return;
     const { startStr, endStr, weekId } = getWeekRange(dateStr);
     
     try {
@@ -984,7 +1091,6 @@ Durante a semana, os alunos retiraram 620 livros emprestados.
     };
   }
 
-  // Limpar Hoje preserva a trava de matemática caso já tenha sido respondida
   resetBtn.onclick = async () => {
     const todayStr = getTodayStr();
     if (dateInput.value !== todayStr) return;
@@ -1003,8 +1109,8 @@ Durante a semana, os alunos retiraram 620 livros emprestados.
 
   async function generateMonthlyReport() {
     reportBody.innerHTML = `<p style="text-align: center;">Buscando histórico na nuvem...</p>`;
-    const selectedDate = new Date(dateInput.value);
-    const currentYearMonth = dateInput.value.substring(0, 7);
+    const [yearStr, monthStr] = dateInput.value.split('-');
+    const currentYearMonth = `${yearStr}-${monthStr}`;
 
     try {
       const querySnapshot = await getDocs(collection(db, "cadu_missions"));
@@ -1027,7 +1133,8 @@ Durante a semana, os alunos retiraram 620 livros emprestados.
 
       const maxPossibleStars = totalDaysTracked * 3;
       const successRate = maxPossibleStars > 0 ? Math.round((totalStars / maxPossibleStars) * 100) : 0;
-      const monthName = selectedDate.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+      const monthLabelDate = new Date(Number(yearStr), Number(monthStr) - 1, 1);
+      const monthName = monthLabelDate.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
 
       reportBody.innerHTML = `
         <p style="text-align: center; font-weight: bold; text-transform: capitalize; color: var(--accent); margin-top:0;">${monthName}</p>
@@ -1051,8 +1158,22 @@ Durante a semana, os alunos retiraram 620 livros emprestados.
   reportModal.onclick = (e) => { if (e.target === reportModal) reportModal.classList.remove('active'); };
   taskModal.onclick = (e) => { if (e.target === taskModal) taskModal.classList.remove('active'); };
 
-  dateInput.addEventListener('change', (e) => loadMissionsForDate(e.target.value));
-  loadMissionsForDate(dateInput.value);
+  dateInput.addEventListener('change', (e) => {
+    if (auth.currentUser) loadMissionsForDate(e.target.value);
+  });
+
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      loginScreen.style.display = 'none';
+      appContent.style.display = 'flex';
+      userInfoEl.textContent = `Conta: ${user.displayName || user.email || 'Google'}`;
+      loadMissionsForDate(dateInput.value);
+    } else {
+      cleanupListeners();
+      appContent.style.display = 'none';
+      loginScreen.style.display = 'flex';
+    }
+  });
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
