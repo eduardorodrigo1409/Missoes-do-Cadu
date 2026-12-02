@@ -534,9 +534,9 @@
   const db = getFirestore(app);
   const googleProvider = new GoogleAuthProvider();
 
-  // --- BANCO DE DESAFIOS PEDAGÓGICOS DO 4º ANO (ALTERNA POR DIA DO MÊS) ---
+  // --- BANCO DE DESAFIOS PEDAGÓGICOS DO 4º ANO (CICLO DE 15 DIAS) ---
   const dailyTasks = {
-    1: { type: 'texto', title: '📖 Texto de Leitura (Dia 1)', content: `1. O Pequeno Planeta Amarelo viajava em silêncio pelo espaço sideral.
+    1: { type: 'texto', title: '📖 Texto de Leitura (Ciclo 1)', content: `1. O Pequeno Planeta Amarelo viajava em silêncio pelo espaço sideral.
 2. Em sua superfície viva, rios cristalinos corriam entre montanhas azuis.
 3. Cadu, um jovem astrônomo do 4º ano, observava tudo pelo seu telescópio.
 4. Ele anotava cada detalhe em seu diário com extrema precisão e cuidado.
@@ -553,7 +553,7 @@
 15. Ele sabia que o conhecimento era o verdadeiro combustível para ir além!` },
     2: { 
       type: 'math', 
-      title: '🧮 Desafio de Matemática (Dia 2)', 
+      title: '🧮 Desafio de Matemática (Ciclo 2)', 
       content: `📐 Problema de Raciocínio Lógico do 4º Ano:
 
 Uma fábrica espacial produziu 1.450 peças de foguete no período da manhã e 890 peças no período da tarde. 
@@ -568,7 +568,7 @@ Ao final do dia, 340 peças foram separadas por apresentarem pequenos defeitos.
       ],
       correctIndex: 1
     },
-    3: { type: 'texto', title: '📖 Texto de Leitura (Dia 3)', content: `1. A Floresta Amazônica é a maior reserva florestal do nosso planeta.
+    3: { type: 'texto', title: '📖 Texto de Leitura (Ciclo 3)', content: `1. A Floresta Amazônica é a maior reserva florestal do nosso planeta.
 2. Nela vivem milhares de espécies de aves, insetos, plantas e mamíferos.
 3. Árvores gigantescas formam um verdadeiro teto verde sobre a vegetação.
 4. Os rios caudalosos abrigam peixes raros, botos-rosa e jacarés-açú.
@@ -585,7 +585,7 @@ Ao final do dia, 340 peças foram separadas por apresentarem pequenos defeitos.
 15. Seja você também um protetor da natureza e faça a sua parte com orgulho!` },
     4: { 
       type: 'math', 
-      title: '🧮 Desafio de Matemática (Dia 4)', 
+      title: '🧮 Desafio de Matemática (Ciclo 4)', 
       content: `📐 Sistema Monetário e Multiplicação:
 
 Lucas foi à feira escolar para comprar materiais de estudo:
@@ -602,7 +602,7 @@ Ele pagou tudo utilizando uma nota de R$ 100,00.
       ],
       correctIndex: 0
     },
-    5: { type: 'texto', title: '📖 Texto de Leitura (Dia 5)', content: `1. Na Grécia Antiga, os mitos eram histórias para explicar o mundo.
+    5: { type: 'texto', title: '📖 Texto de Leitura (Ciclo 5)', content: `1. Na Grécia Antiga, os mitos eram histórias para explicar o mundo.
 2. A lenda de Ícaro conta sobre um jovem que sonhava em voar bem alto.
 3. Seu pai, Dédalo, era um inventor genial e construiu asas de cera.
 4. Ele avisou o filho para não voar muito perto do Sol escaldante.
@@ -619,7 +619,7 @@ Ele pagou tudo utilizando uma nota de R$ 100,00.
 15. A sabedoria começa quando sabemos ouvir com atenção e respeito!` },
     6: { 
       type: 'math', 
-      title: '🧮 Desafio de Matemática (Dia 6)', 
+      title: '🧮 Desafio de Matemática (Ciclo 6)', 
       content: `📐 Frações e Divisão:
 
 A professora de Cadu levou 36 lápis coloridos para dividir igualmente entre 4 grupos de alunos.
@@ -632,7 +632,7 @@ A professora de Cadu levou 36 lápis coloridos para dividir igualmente entre 4 g
       ],
       correctIndex: 2
     },
-    7: { type: 'texto', title: '📖 Texto de Leitura (Dia 7)', content: `1. O Sol é a estrela central do nosso brilhante Sistema Solar.
+    7: { type: 'texto', title: '📖 Texto de Leitura (Ciclo 7)', content: `1. O Sol é a estrela central do nosso brilhante Sistema Solar.
 2. Todos os planetas giram ao seu redor em órbitas bem definidas.
 3. A Terra realiza o movimento de rotação em cerca de vinte e quatro horas.
 4. É esse giro contínuo sobre seu próprio eixo que origina o dia e a noite.
@@ -649,7 +649,7 @@ A professora de Cadu levou 36 lápis coloridos para dividir igualmente entre 4 g
 15. Continue explorando as ciências para descobrir os mistérios da vida!` },
     8: { 
       type: 'math', 
-      title: '🧮 Desafio de Matemática (Dia 8)', 
+      title: '🧮 Desafio de Matemática (Ciclo 8)', 
       content: `📐 Geometria e Perímetro:
 
 Um campo de futebol Society possui formato retangular com:
@@ -666,7 +666,7 @@ O treinador pediu para os alunos darem 2 voltas completas correndo ao redor do c
       ],
       correctIndex: 1
     },
-    9: { type: 'texto', title: '📖 Texto de Leitura (Dia 9)', content: `1. Era uma vez uma formiga trabalhadora e uma cigarra muito cantora.
+    9: { type: 'texto', title: '📖 Texto de Leitura (Ciclo 9)', content: `1. Era uma vez uma formiga trabalhadora e uma cigarra muito cantora.
 2. Durante todo o verão ensolarado, a formiga estocava suprimentos no formigueiro.
 3. A cigarra passava os dias apenas cantando sob a sombra das árvores.
 4. Quando o inverno frio chegou, a neve cobriu todo o solo da floresta.
@@ -683,7 +683,7 @@ O treinador pediu para os alunos darem 2 voltas completas correndo ao redor do c
 15. Faça como a formiga: dedique-se hoje para colher grandes conquistas amanhã!` },
     10: { 
       type: 'math', 
-      title: '🧮 Desafio de Matemática (Dia 10)', 
+      title: '🧮 Desafio de Matemática (Ciclo 10)', 
       content: `📐 Operações com Números Grandes:
 
 Um bibliotecário organizou as prateleiras da escola:
@@ -700,12 +700,90 @@ Durante a semana, os alunos retiraram 620 livros emprestados.
         "C) 2.700 livros no total e sobraram 2.180 livros"
       ],
       correctIndex: 0
+    },
+    11: { type: 'texto', title: '📖 Texto de Leitura (Ciclo 11)', content: `1. As invenções humanas nasceram da vontade de resolver problemas do cotidiano.
+2. A roda facilitou o transporte de cargas pesadas há milhares de anos.
+3. Mais tarde, a imprensa permitiu que livros chegassem a muitas pessoas.
+4. Hoje, computadores e satélites ajudam cientistas a estudar o clima e o mar.
+5. Mesmo com tanta tecnologia, ler um bom livro continua exercitando a imaginação.
+6. Escrever com clareza ajuda a organizar ideias e explicar o que pensamos.
+7. Na sala do 4º ano, cada aluno tem o seu próprio caderno de descobertas.
+8. Fazer perguntas mostra que você está prestando atenção no assunto.
+9. Errar faz parte do aprendizado quando tentamos entender o porquê do erro.
+10. Com calma e prática, qualquer conta difícil se torna mais simples.
+11. Trabalhar em equipe ensina a ouvir o colega e dividir responsabilidades.
+12. O respeito às regras torna os jogos e as aulas mais justos para todos.
+13. Cuidar dos próprios materiais é uma forma de valorizar o que temos.
+14. Cada dia de estudo soma um passo importante na sua jornada.
+15. Continue firme: sua curiosidade leva você a lugares incríveis!` },
+    12: { 
+      type: 'math', 
+      title: '🧮 Desafio de Matemática (Ciclo 12)', 
+      content: `📐 Tempo e Multiplicação:
+
+Cadu começou a treinar programação e leitura às 15h20.
+Ele estudou por 1 hora e 35 minutos seguidos.
+
+👉 Escolha a alternativa correta (Que horas terminou / Total de minutos estudados):`,
+      options: [
+        "A) Terminou às 16h55 e estudou 95 minutos",
+        "B) Terminou às 17h05 e estudou 85 minutos",
+        "C) Terminou às 16h45 e estudou 95 minutos"
+      ],
+      correctIndex: 0
+    },
+    13: { type: 'texto', title: '📖 Texto de Leitura (Ciclo 13)', content: `1. Nas profundezas dos oceanos existem recifes de corais cheios de vida.
+2. Peixes coloridos, tartarugas marinhas e cavalos-marinhos moram ali.
+3. Os corais funcionam como abrigo seguro para filhotes de várias espécies.
+4. Quando o lixo vai parar nos rios, ele acaba chegando ao mar.
+5. Canudos, sacolas e garrafas podem prejudicar os animais marinhos.
+6. Levar uma garrafa reutilizável ajuda a reduzir o plástico descartável.
+7. Na escola, o 4º ano montou um mural com ideias para cuidar do planeta.
+8. Separar o lixo seco do orgânico é um hábito que toda a família pode fazer.
+9. Proteger os oceanos também ajuda a manter o ar e o clima equilibrados.
+10. Pequenos gestos repetidos todos os dias fazem diferença de verdade.
+11. Compartilhar o que aprendemos inspira outras pessoas a agirem também.
+12. Ser atento ao que acontece ao redor é parte de ser um bom cidadão.
+13. A natureza retribui o cuidado com paisagens vivas e cheias de cor.
+14. Cada escolha consciente hoje protege o mundo de amanhã.
+15. Parabéns por fazer parte das missões que constroem um futuro melhor!` },
+    14: { 
+      type: 'math', 
+      title: '🧮 Desafio de Matemática (Ciclo 14)', 
+      content: `📐 Proporcionalidade e Subtração:
+
+Uma caixa organizadora tem capacidade para 60 blocos de montar.
+Cadu já guardou 3/5 da capacidade total da caixa.
+
+👉 Escolha a alternativa correta (Blocos já guardados / Quantos faltam para encher):`,
+      options: [
+        "A) 30 blocos guardados e faltam 30 blocos",
+        "B) 36 blocos guardados e faltam 24 blocos",
+        "C) 40 blocos guardados e faltam 20 blocos"
+      ],
+      correctIndex: 1
+    },
+    15: { 
+      type: 'math', 
+      title: '🧮 Desafio de Matemática (Ciclo 15)', 
+      content: `📐 Adição, Multiplicação e Organização:
+
+Para o torneio de xadrez da escola, foram montadas 8 mesas com 4 cadeiras em cada uma.
+Chegaram 25 jogadores até agora.
+
+👉 Escolha a alternativa correta (Total de cadeiras / Cadeiras ainda livres):`,
+      options: [
+        "A) 32 cadeiras no total e 7 cadeiras livres",
+        "B) 28 cadeiras no total e 3 cadeiras livres",
+        "C) 32 cadeiras no total e 8 cadeiras livres"
+      ],
+      correctIndex: 0
     }
   };
 
   function getTaskForDate(dateStr) {
     const day = parseInt(dateStr.split('-')[2], 10);
-    const taskKey = ((day - 1) % 10) + 1;
+    const taskKey = ((day - 1) % 15) + 1;
     return dailyTasks[taskKey] || dailyTasks[1];
   }
 
