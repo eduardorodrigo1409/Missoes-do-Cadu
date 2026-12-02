@@ -64,6 +64,16 @@
       font-size: 0.85rem;
       color: #cbd5e1;
     }
+    .role-pill {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .role-master { background: #f59e0b33; color: #fde047; border: 1px solid #f59e0b66; }
+    .role-cadu { background: #38bdf822; color: #7dd3fc; border: 1px solid #38bdf855; }
     .btn-logout {
       background: #334155;
       color: #f8fafc;
@@ -166,6 +176,10 @@
       font-family: inherit;
       font-size: 1rem;
     }
+    input[type="date"]:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
     .lock-notice {
       text-align: center;
       font-size: 0.85rem;
@@ -199,7 +213,7 @@
       cursor: not-allowed;
     }
     .mission-card.disabled {
-      opacity: 0.6;
+      opacity: 0.65;
       cursor: not-allowed;
     }
     .checkbox {
@@ -223,7 +237,6 @@
       border-color: var(--red);
       color: white;
     }
-    
     .btn-finish-day {
       background: linear-gradient(135deg, #10b981, #059669);
       color: white;
@@ -243,7 +256,6 @@
       transition: transform 0.2s ease;
     }
     .btn-finish-day:active { transform: scale(0.97); }
-
     .status-online {
       font-size: 0.8rem;
       color: var(--green);
@@ -324,7 +336,6 @@
     .status-pending { background: #eab30833; color: #fde047; }
     .status-approved { background: #10b98133; color: #6ee7b7; }
     .status-rejected { background: #ef444433; color: #fca5a5; }
-
     .modal {
       display: none;
       position: fixed;
@@ -399,9 +410,7 @@
       cursor: pointer;
       transition: all 0.2s ease;
     }
-    .math-option-btn:hover {
-      border-color: var(--accent);
-    }
+    .math-option-btn:hover { border-color: var(--accent); }
     .math-option-btn.selected {
       background: #f59e0b33;
       border-color: var(--accent);
@@ -437,7 +446,7 @@
 <div class="app">
   <div class="login-card" id="login-card">
     <h1>🚀 Missões do Cadu</h1>
-    <p>Entre com a sua conta Google para sincronizar as missões, estrelas e recompensas na nuvem.</p>
+    <p>Entre com a conta Google do Pai (Master) ou do Cadu para acessar as missões.</p>
     <button class="btn-google" id="google-login-btn" type="button">🔒 Entrar com Google</button>
     <div class="auth-error" id="auth-error"></div>
   </div>
@@ -449,6 +458,7 @@
         <span id="user-label">Conta conectada</span>
         <button class="btn-logout" id="logout-btn" type="button">Sair</button>
       </div>
+      <div><span class="role-pill" id="role-badge">Perfil</span></div>
       <div class="stars-badge" id="badge-container">Estrelas Hoje: <span id="star-count">0</span> / 3 ⭐</div>
       <div class="btn-group">
         <button class="btn-report" id="open-report-btn">📊 Relatório</button>
@@ -482,7 +492,6 @@
   </div>
 </div>
 
-<!-- Modal do Relatório -->
 <div class="modal" id="report-modal">
   <div class="modal-content">
     <div class="modal-header">
@@ -495,7 +504,6 @@
   </div>
 </div>
 
-<!-- Modal do Desafio Diário (Texto ou Matemática) -->
 <div class="modal" id="task-modal">
   <div class="modal-content">
     <div class="modal-header">
@@ -520,6 +528,9 @@
   } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
   import { getFirestore, doc, onSnapshot, setDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
+  // Troque pelo seu e-mail do Google para ativar o perfil Master (Pai)
+  const MASTER_EMAIL = "seu-email-do-pai@gmail.com".toLowerCase();
+
   const firebaseConfig = {
     apiKey: "AIzaSyCpdMKQJ3MnvjLnV34svGNpA63jYf_I_nw",
     authDomain: "missoesdocadu.firebaseapp.com",
@@ -534,7 +545,6 @@
   const db = getFirestore(app);
   const googleProvider = new GoogleAuthProvider();
 
-  // --- BANCO DE DESAFIOS PEDAGÓGICOS DO 4º ANO (CICLO DE 15 DIAS) ---
   const dailyTasks = {
     1: { type: 'texto', title: '📖 Texto de Leitura (Ciclo 1)', content: `1. O Pequeno Planeta Amarelo viajava em silêncio pelo espaço sideral.
 2. Em sua superfície viva, rios cristalinos corriam entre montanhas azuis.
@@ -551,9 +561,9 @@
 13. A dedicação de Cadu mostrou que o estudo abre portas para o futuro.
 14. Naquela noite, o jovem cientista descansou feliz com o dever cumprido.
 15. Ele sabia que o conhecimento era o verdadeiro combustível para ir além!` },
-    2: { 
-      type: 'math', 
-      title: '🧮 Desafio de Matemática (Ciclo 2)', 
+    2: {
+      type: 'math',
+      title: '🧮 Desafio de Matemática (Ciclo 2)',
       content: `📐 Problema de Raciocínio Lógico do 4º Ano:
 
 Uma fábrica espacial produziu 1.450 peças de foguete no período da manhã e 890 peças no período da tarde. 
@@ -583,9 +593,9 @@ Ao final do dia, 340 peças foram separadas por apresentarem pequenos defeitos.
 13. A natureza nos fornece recursos valiosos que precisam ser preservados.
 14. O futuro da vida na Terra depende do respeito ao meio ambiente hoje.
 15. Seja você também um protetor da natureza e faça a sua parte com orgulho!` },
-    4: { 
-      type: 'math', 
-      title: '🧮 Desafio de Matemática (Ciclo 4)', 
+    4: {
+      type: 'math',
+      title: '🧮 Desafio de Matemática (Ciclo 4)',
       content: `📐 Sistema Monetário e Multiplicação:
 
 Lucas foi à feira escolar para comprar materiais de estudo:
@@ -617,9 +627,9 @@ Ele pagou tudo utilizando uma nota de R$ 100,00.
 13. Saber interpretar o significado oculto dos textos nos torna leitores atentos.
 14. Ao concluir esta leitura, pense em um conselho importante que recebeu.
 15. A sabedoria começa quando sabemos ouvir com atenção e respeito!` },
-    6: { 
-      type: 'math', 
-      title: '🧮 Desafio de Matemática (Ciclo 6)', 
+    6: {
+      type: 'math',
+      title: '🧮 Desafio de Matemática (Ciclo 6)',
       content: `📐 Frações e Divisão:
 
 A professora de Cadu levou 36 lápis coloridos para dividir igualmente entre 4 grupos de alunos.
@@ -647,9 +657,9 @@ A professora de Cadu levou 36 lápis coloridos para dividir igualmente entre 4 g
 13. Observar os astros nos ajuda a medir o tempo e entender o universo.
 14. O conhecimento científico expande a nossa visão sobre o cosmos azul.
 15. Continue explorando as ciências para descobrir os mistérios da vida!` },
-    8: { 
-      type: 'math', 
-      title: '🧮 Desafio de Matemática (Ciclo 8)', 
+    8: {
+      type: 'math',
+      title: '🧮 Desafio de Matemática (Ciclo 8)',
       content: `📐 Geometria e Perímetro:
 
 Um campo de futebol Society possui formato retangular com:
@@ -681,9 +691,9 @@ O treinador pediu para os alunos darem 2 voltas completas correndo ao redor do c
 13. O equilíbrio entre o dever e o lazer torna a rotina mais saudável.
 14. A cigarra aprendeu a lição e prometeu ajudar no verão seguinte.
 15. Faça como a formiga: dedique-se hoje para colher grandes conquistas amanhã!` },
-    10: { 
-      type: 'math', 
-      title: '🧮 Desafio de Matemática (Ciclo 10)', 
+    10: {
+      type: 'math',
+      title: '🧮 Desafio de Matemática (Ciclo 10)',
       content: `📐 Operações com Números Grandes:
 
 Um bibliotecário organizou as prateleiras da escola:
@@ -716,9 +726,9 @@ Durante a semana, os alunos retiraram 620 livros emprestados.
 13. Cuidar dos próprios materiais é uma forma de valorizar o que temos.
 14. Cada dia de estudo soma um passo importante na sua jornada.
 15. Continue firme: sua curiosidade leva você a lugares incríveis!` },
-    12: { 
-      type: 'math', 
-      title: '🧮 Desafio de Matemática (Ciclo 12)', 
+    12: {
+      type: 'math',
+      title: '🧮 Desafio de Matemática (Ciclo 12)',
       content: `📐 Tempo e Multiplicação:
 
 Cadu começou a treinar programação e leitura às 15h20.
@@ -747,9 +757,9 @@ Ele estudou por 1 hora e 35 minutos seguidos.
 13. A natureza retribui o cuidado com paisagens vivas e cheias de cor.
 14. Cada escolha consciente hoje protege o mundo de amanhã.
 15. Parabéns por fazer parte das missões que constroem um futuro melhor!` },
-    14: { 
-      type: 'math', 
-      title: '🧮 Desafio de Matemática (Ciclo 14)', 
+    14: {
+      type: 'math',
+      title: '🧮 Desafio de Matemática (Ciclo 14)',
       content: `📐 Proporcionalidade e Subtração:
 
 Uma caixa organizadora tem capacidade para 60 blocos de montar.
@@ -763,9 +773,9 @@ Cadu já guardou 3/5 da capacidade total da caixa.
       ],
       correctIndex: 1
     },
-    15: { 
-      type: 'math', 
-      title: '🧮 Desafio de Matemática (Ciclo 15)', 
+    15: {
+      type: 'math',
+      title: '🧮 Desafio de Matemática (Ciclo 15)',
       content: `📐 Adição, Multiplicação e Organização:
 
 Para o torneio de xadrez da escola, foram montadas 8 mesas com 4 cadeiras em cada uma.
@@ -836,7 +846,7 @@ Chegaram 25 jogadores até agora.
           osc.stop(ctx.currentTime + index * 0.12 + 0.3);
         });
       }
-    } catch(e) {}
+    } catch (e) {}
   }
 
   const loginCard = document.getElementById('login-card');
@@ -845,6 +855,7 @@ Chegaram 25 jogadores até agora.
   const logoutBtn = document.getElementById('logout-btn');
   const authError = document.getElementById('auth-error');
   const userLabel = document.getElementById('user-label');
+  const roleBadge = document.getElementById('role-badge');
 
   const dateInput = document.getElementById('current-date');
   const missionsList = document.getElementById('missions-list');
@@ -883,6 +894,26 @@ Chegaram 25 jogadores até agora.
   let currentDayData = {};
   let selectedMathOption = null;
   let currentUser = null;
+
+  function isMasterUser() {
+    const email = (currentUser?.email || '').toLowerCase();
+    return Boolean(MASTER_EMAIL && email === MASTER_EMAIL);
+  }
+
+  function applyRolePermissions() {
+    const master = isMasterUser();
+    roleBadge.textContent = master ? '👑 Pai (Master)' : '🧒 Cadu (Missões)';
+    roleBadge.className = `role-pill ${master ? 'role-master' : 'role-cadu'}`;
+
+    if (!master) {
+      dateInput.value = getTodayStr();
+      dateInput.disabled = true;
+      resetBtn.classList.add('hidden');
+    } else {
+      dateInput.disabled = false;
+      resetBtn.classList.remove('hidden');
+    }
+  }
 
   function showAuthError(msg) {
     authError.textContent = msg;
@@ -928,7 +959,7 @@ Chegaram 25 jogadores até agora.
     const d = new Date(dateStr + "T00:00:00");
     const day = d.getDay();
     const diffToMonday = d.getDate() - day + (day === 0 ? -6 : 1);
-    
+
     const monday = new Date(d.setDate(diffToMonday));
     const sunday = new Date(monday);
     sunday.setDate(monday.getDate() + 6);
@@ -944,8 +975,10 @@ Chegaram 25 jogadores até agora.
     if (!currentUser) return;
     if (activeUnsubscribe) activeUnsubscribe();
 
+    const master = isMasterUser();
+    const targetDate = master ? dateStr : getTodayStr();
     const todayStr = getTodayStr();
-    const isToday = (dateStr === todayStr);
+    const isToday = (targetDate === todayStr);
 
     if (!isToday) {
       lockNotice.classList.add('active');
@@ -953,24 +986,24 @@ Chegaram 25 jogadores até agora.
       finishBtn.style.display = 'none';
     } else {
       lockNotice.classList.remove('active');
-      resetBtn.style.display = 'inline-block';
+      resetBtn.style.display = master ? 'inline-block' : 'none';
       finishBtn.style.display = 'flex';
     }
 
-    const docRef = doc(db, "cadu_missions", dateStr);
-    
+    const docRef = doc(db, "cadu_missions", targetDate);
+
     activeUnsubscribe = onSnapshot(docRef, (docSnap) => {
       statusEl.textContent = "⚡ Sincronizado em tempo real";
       currentDayData = docSnap.exists() ? docSnap.data() : {};
-      renderMissions(dateStr, currentDayData, isToday);
-      calculateWeeklyStars(dateStr);
+      renderMissions(targetDate, currentDayData, isToday, master);
+      calculateWeeklyStars(targetDate);
     }, (error) => {
       console.error(error);
       statusEl.textContent = "❌ Erro ao conectar ao Firebase";
     });
   }
 
-  function renderMissions(dateStr, data, isToday) {
+  function renderMissions(dateStr, data, isToday, master) {
     missionsList.innerHTML = '';
     let completedCount = 0;
 
@@ -982,8 +1015,8 @@ Chegaram 25 jogadores até agora.
     if (!isMathDay) {
       dynamicLabel = '📖 Leitura Diária (4º Ano) — Clique para abrir';
     } else if (isMathLocked) {
-      dynamicLabel = data.mathCorrect 
-        ? '🧮 Conta de Matemática — Acertou! 🔒' 
+      dynamicLabel = data.mathCorrect
+        ? '🧮 Conta de Matemática — Acertou! 🔒'
         : '🧮 Conta de Matemática — Resposta incorreta 🔒';
     } else {
       dynamicLabel = '🧮 Conta de Matemática (4º Ano) — Clique para responder';
@@ -1000,14 +1033,16 @@ Chegaram 25 jogadores até agora.
       const isFailedMath = (m.id === 'leitura' && isMathLocked && !data.mathCorrect);
       if (isDone) completedCount++;
 
+      const canInteract = isToday && (master || !(m.id !== 'leitura' && isDone));
+
       const card = document.createElement('div');
-      card.className = `mission-card ${isDone ? 'completed' : ''} ${isFailedMath ? 'failed' : ''} ${!isToday ? 'disabled' : ''}`;
+      card.className = `mission-card ${isDone ? 'completed' : ''} ${isFailedMath ? 'failed' : ''} ${!canInteract ? 'disabled' : ''}`;
       card.innerHTML = `
         <span>${m.label}</span>
         <div class="checkbox">${isDone ? '✓' : (isFailedMath ? '✕' : '')}</div>
       `;
 
-      if (isToday) {
+      if (canInteract) {
         card.onclick = () => {
           if (m.id === 'leitura') {
             if (isMathLocked) return;
@@ -1045,7 +1080,7 @@ Chegaram 25 jogadores até agora.
 
             taskModal.classList.add('active');
           } else {
-            toggleMission(dateStr, data, m.id);
+            toggleMission(dateStr, data, m.id, master);
           }
         };
       }
@@ -1055,10 +1090,12 @@ Chegaram 25 jogadores até agora.
     starCount.textContent = completedCount;
   }
 
-  async function toggleMission(dateStr, currentData, missionId) {
+  async function toggleMission(dateStr, currentData, missionId, master) {
     if (!currentUser || dateStr !== getTodayStr()) return;
 
     const isCurrentlyDone = !!currentData[missionId];
+    if (!master && isCurrentlyDone) return;
+
     playSound(isCurrentlyDone ? 'uncheck' : 'check');
 
     const docRef = doc(db, "cadu_missions", dateStr);
@@ -1106,7 +1143,7 @@ Chegaram 25 jogadores até agora.
   async function calculateWeeklyStars(dateStr) {
     if (!currentUser) return;
     const { startStr, endStr, weekId } = getWeekRange(dateStr);
-    
+
     try {
       const querySnapshot = await getDocs(collection(db, "cadu_missions"));
       let totalWeeklyStars = 0;
@@ -1122,7 +1159,6 @@ Chegaram 25 jogadores até agora.
 
       weeklyStarsLabel.textContent = `Semana: ${totalWeeklyStars}/15 ⭐`;
       loadRewardState(weekId, totalWeeklyStars);
-
     } catch (e) {
       console.error(e);
     }
@@ -1133,14 +1169,14 @@ Chegaram 25 jogadores até agora.
     if (rewardUnsubscribe) rewardUnsubscribe();
 
     const rewardDocRef = doc(db, "cadu_rewards", weekId);
-    
+
     rewardUnsubscribe = onSnapshot(rewardDocRef, (docSnap) => {
       const rewardData = docSnap.exists() ? docSnap.data() : { request: '', status: 'pending' };
-      renderRewardUI(weekId, totalStars, rewardData);
+      renderRewardUI(weekId, totalStars, rewardData, isMasterUser());
     });
   }
 
-  function renderRewardUI(weekId, totalStars, rewardData) {
+  function renderRewardUI(weekId, totalStars, rewardData, master) {
     const isUnlocked = totalStars >= 15;
 
     if (!isUnlocked) {
@@ -1160,6 +1196,15 @@ Chegaram 25 jogadores até agora.
       statusBadge = `<span class="status-pill status-rejected">🔴 Pedir Ajuste</span>`;
     }
 
+    const controlsHtml = master
+      ? `
+        <div style="display: flex; gap: 6px;">
+          <button class="btn-approve" id="approve-btn">👍 Aprovar</button>
+          <button class="btn-reject" id="reject-btn">👎 Negar</button>
+        </div>
+      `
+      : `<span style="font-size: 0.8rem; color: #94a3b8;">Apenas o Pai aprova</span>`;
+
     rewardContent.innerHTML = `
       <div>
         <label style="font-size: 0.85rem; color: #cbd5e1; display: block; margin-bottom: 6px;">
@@ -1172,10 +1217,7 @@ Chegaram 25 jogadores até agora.
       </div>
       <div class="parent-controls">
         <div>${statusBadge}</div>
-        <div style="display: flex; gap: 6px;">
-          <button class="btn-approve" id="approve-btn">👍 Aprovar</button>
-          <button class="btn-reject" id="reject-btn">👎 Negar</button>
-        </div>
+        ${controlsHtml}
       </div>
     `;
 
@@ -1186,20 +1228,22 @@ Chegaram 25 jogadores até agora.
       playSound('check');
     };
 
-    document.getElementById('approve-btn').onclick = async () => {
-      await setDoc(doc(db, "cadu_rewards", weekId), { status: 'approved' }, { merge: true });
-      playSound('victory');
-    };
+    if (master) {
+      document.getElementById('approve-btn').onclick = async () => {
+        await setDoc(doc(db, "cadu_rewards", weekId), { status: 'approved' }, { merge: true });
+        playSound('victory');
+      };
 
-    document.getElementById('reject-btn').onclick = async () => {
-      await setDoc(doc(db, "cadu_rewards", weekId), { status: 'rejected' }, { merge: true });
-      playSound('uncheck');
-    };
+      document.getElementById('reject-btn').onclick = async () => {
+        await setDoc(doc(db, "cadu_rewards", weekId), { status: 'rejected' }, { merge: true });
+        playSound('uncheck');
+      };
+    }
   }
 
   resetBtn.onclick = async () => {
     const todayStr = getTodayStr();
-    if (!currentUser || dateInput.value !== todayStr) return;
+    if (!currentUser || !isMasterUser() || dateInput.value !== todayStr) return;
 
     const isMathLocked = !!currentDayData.mathLocked;
     const resetData = {
@@ -1264,7 +1308,9 @@ Chegaram 25 jogadores até agora.
   reportModal.onclick = (e) => { if (e.target === reportModal) reportModal.classList.remove('active'); };
   taskModal.onclick = (e) => { if (e.target === taskModal) taskModal.classList.remove('active'); };
 
-  dateInput.addEventListener('change', (e) => loadMissionsForDate(e.target.value));
+  dateInput.addEventListener('change', (e) => {
+    if (isMasterUser()) loadMissionsForDate(e.target.value);
+  });
 
   onAuthStateChanged(auth, (user) => {
     currentUser = user;
@@ -1275,6 +1321,7 @@ Chegaram 25 jogadores até agora.
       loginCard.classList.add('hidden');
       mainApp.classList.remove('hidden');
       userLabel.textContent = `👤 ${user.displayName || user.email}`;
+      applyRolePermissions();
       loadMissionsForDate(dateInput.value);
     } else {
       loginCard.classList.remove('hidden');
