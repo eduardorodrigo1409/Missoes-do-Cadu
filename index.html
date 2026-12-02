@@ -446,7 +446,7 @@
 <div class="app">
   <div class="login-card" id="login-card">
     <h1>🚀 Missões do Cadu</h1>
-    <p>Entre com a conta Google do Pai (Master) ou do Cadu para acessar as missões.</p>
+    <p>Entre com a conta Google autorizada do Pai (Master) ou do Cadu para acessar as missões.</p>
     <button class="btn-google" id="google-login-btn" type="button">🔒 Entrar com Google</button>
     <div class="auth-error" id="auth-error"></div>
   </div>
@@ -528,8 +528,9 @@
   } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
   import { getFirestore, doc, onSnapshot, setDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-  // Troque pelo seu e-mail do Google para ativar o perfil Master (Pai)
+  // Substitua pelos e-mails Google reais do Pai (Master) e do Cadu
   const MASTER_EMAIL = "seu-email-do-pai@gmail.com".toLowerCase();
+  const CADU_EMAIL = "email-do-cadu@gmail.com".toLowerCase();
 
   const firebaseConfig = {
     apiKey: "AIzaSyCpdMKQJ3MnvjLnV34svGNpA63jYf_I_nw",
@@ -898,6 +899,14 @@ Chegaram 25 jogadores até agora.
   function isMasterUser() {
     const email = (currentUser?.email || '').toLowerCase();
     return Boolean(MASTER_EMAIL && email === MASTER_EMAIL);
+  }
+
+  function isAllowedUser(user) {
+    const email = (user?.email || '').toLowerCase();
+    return Boolean(
+      (MASTER_EMAIL && email === MASTER_EMAIL) ||
+      (CADU_EMAIL && email === CADU_EMAIL)
+    );
   }
 
   function applyRolePermissions() {
@@ -1312,11 +1321,20 @@ Chegaram 25 jogadores até agora.
     if (isMasterUser()) loadMissionsForDate(e.target.value);
   });
 
-  onAuthStateChanged(auth, (user) => {
-    currentUser = user;
+  onAuthStateChanged(auth, async (user) => {
     stopListeners();
 
     if (user) {
+      if (!isAllowedUser(user)) {
+        currentUser = null;
+        await signOut(auth);
+        loginCard.classList.remove('hidden');
+        mainApp.classList.add('hidden');
+        showAuthError("Esta conta Google não tem permissão para acessar as Missões do Cadu.");
+        return;
+      }
+
+      currentUser = user;
       clearAuthError();
       loginCard.classList.add('hidden');
       mainApp.classList.remove('hidden');
@@ -1324,6 +1342,7 @@ Chegaram 25 jogadores até agora.
       applyRolePermissions();
       loadMissionsForDate(dateInput.value);
     } else {
+      currentUser = null;
       loginCard.classList.remove('hidden');
       mainApp.classList.add('hidden');
       missionsList.innerHTML = '';
